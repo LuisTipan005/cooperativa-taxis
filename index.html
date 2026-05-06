@@ -610,12 +610,33 @@ let mesActual  = new Date().getMonth() + 1;
 let anioActual = new Date().getFullYear();
 
 // ════════════════════════════════════════════════════════════
-//  API
+//  API — JSONP para evitar CORS con Google Apps Script
 // ════════════════════════════════════════════════════════════
-async function api(params) {
-  const url = API + '?' + new URLSearchParams(params);
-  const res = await fetch(url);
-  return res.json();
+function api(params) {
+  return new Promise(function(resolve, reject) {
+    const cbName = 'cb_' + Math.random().toString(36).slice(2);
+    const url = API + '?' + new URLSearchParams(params) + '&callback=' + cbName;
+    const script = document.createElement('script');
+    const timeout = setTimeout(function() {
+      delete window[cbName];
+      if(document.body.contains(script)) document.body.removeChild(script);
+      reject(new Error('Timeout'));
+    }, 15000);
+    window[cbName] = function(data) {
+      clearTimeout(timeout);
+      delete window[cbName];
+      if(document.body.contains(script)) document.body.removeChild(script);
+      resolve(data);
+    };
+    script.src = url;
+    script.onerror = function() {
+      clearTimeout(timeout);
+      delete window[cbName];
+      if(document.body.contains(script)) document.body.removeChild(script);
+      reject(new Error('Error de conexion'));
+    };
+    document.body.appendChild(script);
+  });
 }
 
 // ════════════════════════════════════════════════════════════
