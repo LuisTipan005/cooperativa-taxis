@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cooperativa de Taxis — Turnos Hospital</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<style>
+:root {
+  --navy: #0a1628;
+  --navy2: #112240;
+  --blue: #1d4ed8;
+  --accent: #f59e0b;
+  --accent2: #fbbf24;
+  --light: #f1f5f9;
+  --white: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --success: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --purple: #8b5cf6;
+  --sidebar-w: 240px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--light);
+  color:var(--text);
+  min-height:100vh;
+}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  position:fixed;top:0;left:0;
+  width:var(--sidebar-w);height:100vh;
+  background:var(--navy);
+  display:flex;flex-direction:column;
+  z-index:200;
+  transition:transform .3s ease;
+}
+.sidebar-logo{
+  padding:24px 20px 20px;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.logo-icon{
+  width:44px;height:44px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;margin-bottom:12px;
+}
+.logo-title{
+  font-family:'Syne',sans-serif;
+  font-size:.9rem;font-weight:700;color:#fff;line-height:1.3;
+}
+.logo-sub{font-size:.7rem;color:rgba(255,255,255,.35);margin-top:2px;}
+
+.nav-label{
+  padding:20px 20px 6px;
+  font-size:.6rem;font-weight:700;letter-spacing:.12em;
+  color:rgba(255,255,255,.25);text-transform:uppercase;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 16px;margin:2px 10px;
+  border-radius:10px;
+  color:rgba(255,255,255,.55);
+  cursor:pointer;font-size:.875rem;
+  transition:all .2s;
+  user-select:none;
+}
+.nav-item:hover{background:rgba(255,255,255,.07);color:#fff;}
+.nav-item.active{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:var(--navy);font-weight:600;
+}
+.nav-item i{width:18px;text-align:center;font-size:.85rem;}
+
+/* ── MAIN ── */
+.main{margin-left:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column;}
+
+.topbar{
+  background:var(--white);border-bottom:1px solid var(--border);
+  padding:14px 28px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+}
+.topbar-title{
+  font-family:'Syne',sans-serif;
+  font-size:1.05rem;font-weight:700;color:var(--navy);
+}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.date-badge{
+  font-size:.75rem;color:var(--muted);
+  background:var(--light);padding:5px 12px;border-radius:20px;
+}
+.hamburger{
+  display:none;background:none;border:none;
+  font-size:1.3rem;color:var(--navy);cursor:pointer;
+}
+
+.page-body{padding:24px 28px;flex:1;}
+
+/* ── CARDS ── */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
+.stat-card{
+  background:var(--white);border-radius:14px;
+  padding:20px 22px;border:1px solid var(--border);
+  display:flex;align-items:center;gap:16px;
+}
+.stat-icon{
+  width:50px;height:50px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;flex-shrink:0;
+}
+.stat-num{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:var(--navy);line-height:1;}
+.stat-label{font-size:.78rem;color:var(--muted);margin-top:3px;}
+
+/* ── TABLE CARD ── */
+.card{
+  background:var(--white);border-radius:14px;
+  border:1px solid var(--border);overflow:hidden;
+  margin-bottom:20px;
+}
+.card-head{
+  padding:16px 22px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);
+}
+.card-head h6{
+  font-family:'Syne',sans-serif;
+  font-size:.9rem;font-weight:700;color:var(--navy);margin:0;
+}
+.card-body{padding:0;}
+.card-pad{padding:20px 22px;}
+
+.tbl{width:100%;border-collapse:collapse;}
+.tbl thead th{
+  background:var(--navy);color:rgba(255,255,255,.8);
+  font-size:.72rem;font-weight:600;letter-spacing:.05em;
+  padding:11px 14px;text-align:left;
+}
+.tbl tbody td{
+  padding:11px 14px;font-size:.85rem;
+  border-bottom:1px solid #f8fafc;vertical-align:middle;
+}
+.tbl tbody tr:hover{background:#f8fafc;}
+.tbl tbody tr:last-child td{border-bottom:none;}
+
+/* ── BADGES ── */
+.badge{
+  padding:3px 10px;border-radius:20px;
+  font-size:.7rem;font-weight:600;white-space:nowrap;
+}
+.badge-pendiente{background:#fef3c7;color:#92400e;}
+.badge-cumplido{background:#d1fae5;color:#065f46;}
+.badge-ausente{background:#fee2e2;color:#991b1b;}
+.badge-reemplazado{background:#ede9fe;color:#4c1d95;}
+.badge-activo{background:#d1fae5;color:#065f46;}
+.badge-inactivo{background:#fee2e2;color:#991b1b;}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 16px;border-radius:8px;border:none;
+  font-size:.82rem;font-weight:600;cursor:pointer;
+  transition:all .2s;font-family:'DM Sans',sans-serif;
+}
+.btn-accent{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--navy);}
+.btn-accent:hover{opacity:.9;transform:translateY(-1px);}
+.btn-navy{background:var(--navy);color:#fff;}
+.btn-navy:hover{background:var(--navy2);}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text);}
+.btn-outline:hover{background:var(--light);}
+.btn-sm{padding:5px 11px;font-size:.75rem;}
+.btn-icon{padding:6px 10px;}
+.btn-danger{background:#fee2e2;color:#991b1b;}
+.btn-danger:hover{background:#fecaca;}
+.btn-success{background:#d1fae5;color:#065f46;}
+
+/* ── CALENDARIO ── */
+.cal-wrap{padding:16px;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.cal-header .cal-cell{
+  text-align:center;font-size:.68rem;font-weight:700;
+  color:var(--muted);padding:6px 2px;letter-spacing:.05em;
+}
+.cal-cell{
+  background:#f8fafc;border-radius:8px;
+  padding:6px;text-align:center;min-height:60px;
+  font-size:.75rem;border:1px solid transparent;
+  transition:all .2s;position:relative;
+}
+.cal-cell.has-turno{background:#eff6ff;border-color:#bfdbfe;}
+.cal-cell.today{border-color:var(--accent);background:#fffbeb;}
+.cal-cell.weekend{background:#fafafa;opacity:.6;}
+.cal-cell.empty{background:transparent;border:none;}
+.cal-day-num{font-weight:700;color:var(--navy);font-size:.78rem;}
+.cal-socio{font-size:.6rem;color:var(--blue);margin-top:2px;line-height:1.2;}
+.cal-estado{font-size:.55rem;padding:1px 4px;border-radius:6px;margin-top:2px;display:inline-block;}
+
+/* ── FORMULARIO ── */
+.form-group{margin-bottom:16px;}
+.form-label{display:block;font-size:.8rem;font-weight:600;color:var(--navy);margin-bottom:5px;}
+.form-control{
+  width:100%;padding:9px 13px;border-radius:8px;
+  border:1.5px solid var(--border);font-size:.875rem;
+  font-family:'DM Sans',sans-serif;color:var(--text);
+  transition:border-color .2s,box-shadow .2s;background:var(--white);
+}
+.form-control:focus{
+  outline:none;border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(29,78,216,.1);
+}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-actions{display:flex;gap:10px;margin-top:20px;}
+
+/* ── MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.5);
+  z-index:500;display:flex;align-items:center;justify-content:center;
+  padding:16px;opacity:0;pointer-events:none;transition:opacity .25s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{
+  background:var(--white);border-radius:16px;
+  width:100%;max-width:480px;max-height:90vh;overflow-y:auto;
+  transform:translateY(20px);transition:transform .25s;
+}
+.modal-overlay.open .modal{transform:translateY(0);}
+.modal-head{
+  padding:20px 24px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--navy);border-radius:16px 16px 0 0;
+}
+.modal-head h5{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;color:#fff;margin:0;}
+.modal-close{background:none;border:none;color:rgba(255,255,255,.6);font-size:1.1rem;cursor:pointer;}
+.modal-close:hover{color:#fff;}
+.modal-body{padding:24px;}
+.modal-foot{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;}
+
+/* ── LOADING ── */
+.loading{
+  display:flex;align-items:center;justify-content:center;
+  padding:40px;color:var(--muted);gap:10px;
+}
+.spinner{
+  width:20px;height:20px;border:2px solid var(--border);
+  border-top-color:var(--blue);border-radius:50%;
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── TOAST ── */
+.toast-container{position:fixed;top:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:8px;}
+.toast{
+  background:var(--white);border-radius:10px;
+  padding:12px 16px;box-shadow:0 4px 20px rgba(0,0,0,.12);
+  display:flex;align-items:center;gap:10px;
+  font-size:.85rem;min-width:240px;
+  animation:slideIn .3s ease;border-left:3px solid var(--success);
+}
+.toast.error{border-left-color:var(--danger);}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+
+/* ── NAV MES ── */
+.mes-nav{display:flex;align-items:center;gap:12px;}
+.mes-nav span{
+  font-family:'Syne',sans-serif;font-weight:700;
+  font-size:1rem;color:var(--navy);min-width:170px;text-align:center;
+}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:48px 20px;color:var(--muted);}
+.empty i{font-size:2.5rem;margin-bottom:12px;display:block;opacity:.3;}
+.empty p{font-size:.9rem;}
+
+/* ── OVERLAY SIDEBAR MOBILE ── */
+.sidebar-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:199;
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .sidebar-overlay{display:block;}
+  .main{margin-left:0;}
+  .hamburger{display:block;}
+  .stat-grid{grid-template-columns:1fr 1fr;}
+  .form-row{grid-template-columns:1fr;}
+  .page-body{padding:16px;}
+  .topbar{padding:12px 16px;}
+  .cal-cell{min-height:44px;padding:4px 2px;}
+  .tbl thead th:nth-child(n+5){display:none;}
+  .tbl tbody td:nth-child(n+5){display:none;}
+}
+@media(max-width:480px){
+  .stat-grid{grid-template-columns:1fr;}
+  .stat-card{padding:14px 16px;}
+}
+</style>
+</head>
+<body>
+
+<!-- Sidebar overlay mobile -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()" style="display:none;"></div>
+
+<!-- Sidebar -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🚖</div>
+    <div class="logo-title">Cooperativa<br>de Taxis</div>
+    <div class="logo-sub">Convenio Hospital</div>
+  </div>
+  <div class="nav-label">Principal</div>
+  <div class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard">
+    <i class="fas fa-chart-line"></i> Dashboard
+  </div>
+  <div class="nav-label">Gestión</div>
+  <div class="nav-item" onclick="showPage('socios')" id="nav-socios">
+    <i class="fas fa-users"></i> Socios
+  </div>
+  <div class="nav-item" onclick="showPage('turnos')" id="nav-turnos">
+    <i class="fas fa-calendar-alt"></i> Turnos
+  </div>
+</nav>
+
+<!-- Main -->
+<div class="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button class="hamburger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+      <span class="topbar-title" id="pageTitle">Dashboard</span>
+    </div>
+    <div class="topbar-right">
+      <span class="date-badge" id="fechaHoy"></span>
+    </div>
+  </div>
+
+  <div class="page-body">
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#eff6ff;">🚖</div>
+          <div>
+            <div class="stat-num" id="statSocios">—</div>
+            <div class="stat-label">Socios activos</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#f0fdf4;">📅</div>
+          <div>
+            <div class="stat-num" id="statTurnosMes">—</div>
+            <div class="stat-label">Turnos este mes</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#fffbeb;">⭐</div>
+          <div>
+            <div class="stat-num" id="statHoy">—</div>
+            <div class="stat-label">Turno hoy</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h6><i class="fas fa-clock me-2" style="color:var(--accent)"></i> Próximos turnos</h6>
+          <button class="btn btn-sm btn-navy" onclick="showPage('turnos')">Ver todos</button>
+        </div>
+        <div class="card-body">
+          <div class="loading" id="loadingDash"><div class="spinner"></div> Cargando...</div>
+          <div style="overflow-x:auto;" id="tablaDash" style="display:none;">
+            <table class="tbl">
+              <thead><tr><th>Fecha</th><th>Socio</th><th>Placa</th><th>Teléfono</th><th>Estado</th></tr></thead>
+              <tbody id="tbodyDash"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SOCIOS -->
+    <div id="page-socios" style="display:none;">
+      <div class="card">
+        <div class="card-head">
+          <h6><i class="fas fa-users" style="color:var(--accent);margin-right:8px;"></i> Socios (<span id="countSocios">0</span>)</h6>
+          <button class="btn btn-accent btn-sm" onclick="abrirModalSocio()">
+            <i class="fas fa-plus"></i> Nuevo socio
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="loading" id="loadingSocios"><div class="spinner"></div> Cargando...</div>
+          <div style="overflow-x:auto;" id="tablaSocios">
+            <table class="tbl">
+              <thead><tr><th>#</th><th>Nombre</th><th>Cédula</th><th>Teléfono</th><th>Placa</th><th>Estado</th><th>Acción</th></tr></thead>
+              <tbody id="tbodySocios"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TURNOS -->
+    <div id="page-turnos" style="display:none;">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+        <div class="mes-nav">
+          <button class="btn btn-navy btn-sm" onclick="cambiarMes(-1)"><i class="fas fa-chevron-left"></i></button>
+          <span id="labelMes">Mayo 2026</span>
+          <button class="btn btn-navy btn-sm" onclick="cambiarMes(1)"><i class="fas fa-chevron-right"></i></button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-success btn-sm" onclick="exportarExcel()">
+            <i class="fas fa-file-excel"></i> Excel
+          </button>
+          <button class="btn btn-accent btn-sm" onclick="abrirModalGenerar()">
+            <i class="fas fa-magic"></i> Generar turnos
+          </button>
+        </div>
+      </div>
+
+      <!-- Calendario -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-head">
+          <h6><i class="fas fa-calendar" style="color:var(--accent);margin-right:8px;"></i> Calendario</h6>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="badge badge-pendiente">Pendiente</span>
+            <span class="badge badge-cumplido">Cumplido</span>
+            <span class="badge badge-ausente">Ausente</span>
+          </div>
+        </div>
+        <div class="cal-wrap">
+          <div class="cal-grid cal-header">
+            <div class="cal-cell">LUN</div><div class="cal-cell">MAR</div>
+            <div class="cal-cell">MIÉ</div><div class="cal-cell">JUE</div>
+            <div class="cal-cell">VIE</div><div class="cal-cell">SÁB</div>
+            <div class="cal-cell">DOM</div>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+      </div>
+
+      <!-- Tabla detalle -->
+      <div class="card">
+        <div class="card-head">
+          <h6><i class="fas fa-list" style="color:var(--accent);margin-right:8px;"></i> Detalle (<span id="countTurnos">0</span> turnos)</h6>
+        </div>
+        <div class="card-body">
+          <div class="loading" id="loadingTurnos"><div class="spinner"></div> Cargando...</div>
+          <div style="overflow-x:auto;" id="tablaTurnos">
+            <table class="tbl">
+              <thead><tr><th>Fecha</th><th>Socio</th><th>Placa</th><th>Teléfono</th><th>Estado</th><th>Acción</th></tr></thead>
+              <tbody id="tbodyTurnos"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Modal Socio -->
+<div class="modal-overlay" id="modalSocio">
+  <div class="modal">
+    <div class="modal-head">
+      <h5 id="modalSocioTitle"><i class="fas fa-user-plus" style="margin-right:8px;"></i>Nuevo socio</h5>
+      <button class="modal-close" onclick="cerrarModal('modalSocio')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="socioId"/>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Cédula *</label>
+          <input type="text" class="form-control" id="socioCedula" maxlength="13" placeholder="1700000001">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Placa *</label>
+          <input type="text" class="form-control" id="socioPlaca" placeholder="ABC-0101">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Nombres *</label>
+          <input type="text" class="form-control" id="socioNombres" placeholder="Carlos Andrés">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Apellidos *</label>
+          <input type="text" class="form-control" id="socioApellidos" placeholder="Zambrano Mejía">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Teléfono *</label>
+          <input type="text" class="form-control" id="socioTelefono" placeholder="0991000001">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" id="socioEmail" placeholder="correo@gmail.com">
+        </div>
+      </div>
+      <div class="form-group" id="socioActivoGroup" style="display:none;">
+        <label class="form-label">Estado</label>
+        <select class="form-control" id="socioActivo">
+          <option value="1">Activo</option>
+          <option value="0">Inactivo</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="cerrarModal('modalSocio')">Cancelar</button>
+      <button class="btn btn-accent" onclick="guardarSocio()"><i class="fas fa-save"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Generar Turnos -->
+<div class="modal-overlay" id="modalGenerar">
+  <div class="modal">
+    <div class="modal-head">
+      <h5><i class="fas fa-magic" style="margin-right:8px;"></i>Generar turnos automáticos</h5>
+      <button class="modal-close" onclick="cerrarModal('modalGenerar')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Fecha inicio *</label>
+        <input type="date" class="form-control" id="genFechaInicio">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Fecha fin *</label>
+        <input type="date" class="form-control" id="genFechaFin">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Día base de inicio *</label>
+        <select class="form-control" id="genDiaBase">
+          <option value="1">Lunes</option>
+          <option value="2">Martes</option>
+          <option value="3">Miércoles</option>
+          <option value="4">Jueves</option>
+          <option value="5">Viernes</option>
+        </select>
+      </div>
+      <div style="background:#f0fdf4;border-radius:8px;padding:12px;font-size:.8rem;color:#065f46;">
+        <i class="fas fa-info-circle" style="margin-right:6px;"></i>
+        El sistema rotará el día automáticamente cada semana y saltará feriados y fines de semana.
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="cerrarModal('modalGenerar')">Cancelar</button>
+      <button class="btn btn-accent" onclick="generarTurnos()"><i class="fas fa-magic"></i> Generar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Estado Turno -->
+<div class="modal-overlay" id="modalEstado">
+  <div class="modal">
+    <div class="modal-head">
+      <h5><i class="fas fa-edit" style="margin-right:8px;"></i>Actualizar estado</h5>
+      <button class="modal-close" onclick="cerrarModal('modalEstado')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="turnoId"/>
+      <div class="form-group">
+        <label class="form-label">Estado</label>
+        <select class="form-control" id="turnoEstado">
+          <option value="pendiente">Pendiente</option>
+          <option value="cumplido">Cumplido</option>
+          <option value="ausente">Ausente</option>
+          <option value="reemplazado">Reemplazado</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Observación</label>
+        <textarea class="form-control" id="turnoObs" rows="3" placeholder="Opcional..."></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="cerrarModal('modalEstado')">Cancelar</button>
+      <button class="btn btn-accent" onclick="guardarEstado()"><i class="fas fa-save"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+//  CONFIGURACIÓN
+// ════════════════════════════════════════════════════════════
+const API = 'https://script.google.com/macros/s/AKfycbyhltzPO6efCa1ztqE7xQyDmKYRuPp_SyMVpnltVZMT9vOA0JDhcST6YmOATwJmG_vEaQ/exec';
+
+const MESES = ['','Enero','Febrero','Marzo','Abril','Mayo','Junio',
+               'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const DIAS  = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+
+let socios  = [];
+let turnos  = [];
+let feriados = [];
+let mesActual  = new Date().getMonth() + 1;
+let anioActual = new Date().getFullYear();
+
+// ════════════════════════════════════════════════════════════
+//  API
+// ════════════════════════════════════════════════════════════
+async function api(params) {
+  const url = API + '?' + new URLSearchParams(params);
+  const res = await fetch(url);
+  return res.json();
+}
+
+// ════════════════════════════════════════════════════════════
+//  NAVEGACIÓN
+// ════════════════════════════════════════════════════════════
+function showPage(page) {
+  ['dashboard','socios','turnos'].forEach(p => {
+    document.getElementById('page-'+p).style.display = p===page ? '' : 'none';
+    document.getElementById('nav-'+p).classList.toggle('active', p===page);
+  });
+  const titles = {dashboard:'Dashboard', socios:'Socios', turnos:'Turnos'};
+  document.getElementById('pageTitle').textContent = titles[page];
+  if(page==='dashboard') loadDashboard();
+  if(page==='socios')    loadSocios();
+  if(page==='turnos')    loadTurnos();
+  closeSidebar();
+}
+
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebarOverlay');
+  sb.classList.toggle('open');
+  ov.style.display = sb.classList.contains('open') ? 'block' : 'none';
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').style.display = 'none';
+}
+
+// ════════════════════════════════════════════════════════════
+//  DASHBOARD
+// ════════════════════════════════════════════════════════════
+async function loadDashboard() {
+  document.getElementById('loadingDash').style.display = 'flex';
+  document.getElementById('tablaDash').style.display   = 'none';
+
+  const [rs, rt] = await Promise.all([
+    api({action:'getSocios'}),
+    api({action:'getTurnos'})
+  ]);
+
+  socios = rs.data || [];
+  turnos = rt.data || [];
+
+  const hoy = new Date();
+  hoy.setHours(0,0,0,0);
+  const mes = hoy.getMonth()+1;
+  const anio = hoy.getFullYear();
+
+  document.getElementById('statSocios').textContent   = socios.filter(s=>String(s.activo)==='1').length;
+  document.getElementById('statTurnosMes').textContent = turnos.filter(t=>{
+    const d=new Date(t.fecha); return (d.getMonth()+1)===mes && d.getFullYear()===anio;
+  }).length;
+
+  const turnoHoy = turnos.find(t => {
+    const d = new Date(t.fecha); d.setHours(0,0,0,0);
+    return d.getTime() === hoy.getTime();
+  });
+  document.getElementById('statHoy').textContent = turnoHoy ? turnoHoy.socio_nombre.split(' ')[0] : '—';
+
+  // Próximos 7
+  const proximos = turnos
+    .filter(t => new Date(t.fecha) >= hoy)
+    .sort((a,b) => new Date(a.fecha)-new Date(b.fecha))
+    .slice(0,7);
+
+  const tbody = document.getElementById('tbodyDash');
+  tbody.innerHTML = proximos.length ? proximos.map(t => `
+    <tr>
+      <td><b>${formatFecha(t.fecha)}</b></td>
+      <td>${t.socio_nombre}</td>
+      <td>${t.placa}</td>
+      <td>${t.telefono}</td>
+      <td><span class="badge badge-${t.estado}">${t.estado}</span></td>
+    </tr>
+  `).join('') : `<tr><td colspan="5" class="empty"><i class="fas fa-calendar-times"></i><p>No hay turnos generados aún</p></td></tr>`;
+
+  document.getElementById('loadingDash').style.display = 'none';
+  document.getElementById('tablaDash').style.display   = '';
+}
+
+// ════════════════════════════════════════════════════════════
+//  SOCIOS
+// ════════════════════════════════════════════════════════════
+async function loadSocios() {
+  document.getElementById('loadingSocios').style.display = 'flex';
+  const rs = await api({action:'getSocios'});
+  socios = rs.data || [];
+  document.getElementById('loadingSocios').style.display = 'none';
+  document.getElementById('countSocios').textContent = socios.length;
+  renderSocios();
+}
+
+function renderSocios() {
+  const tbody = document.getElementById('tbodySocios');
+  tbody.innerHTML = socios.length ? socios.map((s,i) => `
+    <tr>
+      <td style="color:var(--muted);font-size:.78rem;">${i+1}</td>
+      <td><b>${s.apellidos},</b> ${s.nombres}</td>
+      <td style="font-size:.78rem;">${s.cedula}</td>
+      <td>${s.telefono}</td>
+      <td><span style="background:var(--light);padding:2px 8px;border-radius:4px;font-size:.78rem;">${s.placa}</span></td>
+      <td><span class="badge badge-${s.activo=='1'?'activo':'inactivo'}">${s.activo=='1'?'Activo':'Inactivo'}</span></td>
+      <td><button class="btn btn-navy btn-sm btn-icon" onclick="editarSocio('${s.id}')"><i class="fas fa-edit"></i></button></td>
+    </tr>
+  `).join('') : `<tr><td colspan="7" class="empty"><i class="fas fa-users"></i><p>No hay socios registrados</p></td></tr>`;
+}
+
+function abrirModalSocio() {
+  document.getElementById('socioId').value       = '';
+  document.getElementById('socioCedula').value   = '';
+  document.getElementById('socioNombres').value  = '';
+  document.getElementById('socioApellidos').value= '';
+  document.getElementById('socioTelefono').value = '';
+  document.getElementById('socioEmail').value    = '';
+  document.getElementById('socioPlaca').value    = '';
+  document.getElementById('socioActivoGroup').style.display = 'none';
+  document.getElementById('modalSocioTitle').innerHTML = '<i class="fas fa-user-plus" style="margin-right:8px;"></i>Nuevo socio';
+  abrirModal('modalSocio');
+}
+
+function editarSocio(id) {
+  const s = socios.find(x => String(x.id) === String(id));
+  if(!s) return;
+  document.getElementById('socioId').value        = s.id;
+  document.getElementById('socioCedula').value    = s.cedula;
+  document.getElementById('socioNombres').value   = s.nombres;
+  document.getElementById('socioApellidos').value = s.apellidos;
+  document.getElementById('socioTelefono').value  = s.telefono;
+  document.getElementById('socioEmail').value     = s.email;
+  document.getElementById('socioPlaca').value     = s.placa;
+  document.getElementById('socioActivo').value    = s.activo;
+  document.getElementById('socioActivoGroup').style.display = '';
+  document.getElementById('modalSocioTitle').innerHTML = '<i class="fas fa-user-edit" style="margin-right:8px;"></i>Editar socio';
+  abrirModal('modalSocio');
+}
+
+async function guardarSocio() {
+  const id       = document.getElementById('socioId').value;
+  const cedula   = document.getElementById('socioCedula').value.trim();
+  const nombres  = document.getElementById('socioNombres').value.trim();
+  const apellidos= document.getElementById('socioApellidos').value.trim();
+  const telefono = document.getElementById('socioTelefono').value.trim();
+  const email    = document.getElementById('socioEmail').value.trim();
+  const placa    = document.getElementById('socioPlaca').value.trim();
+  const activo   = document.getElementById('socioActivo').value;
+
+  if(!cedula||!nombres||!apellidos||!telefono||!placa) {
+    toast('Completa todos los campos obligatorios','error'); return;
+  }
+
+  const action = id ? 'editSocio' : 'addSocio';
+  const params = {action, cedula, nombres, apellidos, telefono, email, placa, activo};
+  if(id) params.id = id;
+
+  const res = await api(params);
+  if(res.success) {
+    toast(id ? 'Socio actualizado' : 'Socio registrado');
+    cerrarModal('modalSocio');
+    loadSocios();
+  } else {
+    toast('Error al guardar','error');
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+//  TURNOS
+// ════════════════════════════════════════════════════════════
+async function loadTurnos() {
+  document.getElementById('loadingTurnos').style.display = 'flex';
+  document.getElementById('labelMes').textContent = `${MESES[mesActual]} ${anioActual}`;
+
+  const [rt, rf, rs] = await Promise.all([
+    api({action:'getTurnos', mes:mesActual, anio:anioActual}),
+    api({action:'getFeriados'}),
+    socios.length ? Promise.resolve({data:socios}) : api({action:'getSocios'})
+  ]);
+
+  turnos   = rt.data || [];
+  feriados = rf.data || [];
+  if(!socios.length) socios = rs.data || [];
+
+  document.getElementById('countTurnos').textContent = turnos.length;
+  renderCalendario();
+  renderTablaTurnos();
+  document.getElementById('loadingTurnos').style.display = 'none';
+}
+
+function cambiarMes(delta) {
+  mesActual += delta;
+  if(mesActual > 12){ mesActual=1; anioActual++; }
+  if(mesActual < 1) { mesActual=12; anioActual--; }
+  loadTurnos();
+}
+
+function renderCalendario() {
+  const grid = document.getElementById('calGrid');
+  const hoy  = new Date();
+  const primerDia = new Date(anioActual, mesActual-1, 1).getDay();
+  const diasMes   = new Date(anioActual, mesActual, 0).getDate();
+  // Ajustar para que empiece en Lunes (0=Dom en JS)
+  const offset = primerDia === 0 ? 6 : primerDia - 1;
+
+  const turnosPorDia = {};
+  turnos.forEach(t => {
+    const d = new Date(t.fecha).getDate();
+    turnosPorDia[d] = t;
+  });
+
+  let html = '';
+  for(let i=0; i<offset; i++) html += '<div class="cal-cell empty"></div>';
+
+  for(let d=1; d<=diasMes; d++) {
+    const fecha = `${anioActual}-${String(mesActual).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const t = turnosPorDia[d];
+    const esHoy = d===hoy.getDate() && mesActual===hoy.getMonth()+1 && anioActual===hoy.getFullYear();
+    const esFeriado = feriados.includes(fecha);
+    const diaSemana = new Date(anioActual, mesActual-1, d).getDay();
+    const esFinSemana = diaSemana===0 || diaSemana===6;
+
+    html += `<div class="cal-cell ${t?'has-turno':''} ${esHoy?'today':''} ${esFinSemana||esFeriado?'weekend':''}">
+      <div class="cal-day-num">${d}${esFeriado?'🔴':''}</div>
+      ${t ? `<div class="cal-socio">${t.socio_nombre.split(' ')[0]}<br>${t.placa}</div>
+             <span class="cal-estado badge badge-${t.estado}">${t.estado}</span>` : ''}
+    </div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function renderTablaTurnos() {
+  const tbody = document.getElementById('tbodyTurnos');
+  tbody.innerHTML = turnos.length ? turnos.map(t => `
+    <tr>
+      <td><b>${formatFecha(t.fecha)}</b></td>
+      <td>${t.socio_nombre}</td>
+      <td style="font-size:.78rem;">${t.placa}</td>
+      <td>${t.telefono}</td>
+      <td><span class="badge badge-${t.estado}">${t.estado}</span></td>
+      <td>
+        <button class="btn btn-navy btn-sm btn-icon" onclick="abrirModalEstado('${t.id}','${t.estado}','${(t.observacion||'').replace(/'/g,'&apos;')}')">
+          <i class="fas fa-edit"></i>
+        </button>
+      </td>
+    </tr>
+  `).join('') : `<tr><td colspan="6" class="empty"><i class="fas fa-calendar-times"></i><p>No hay turnos este mes. Usa "Generar turnos".</p></td></tr>`;
+}
+
+function abrirModalEstado(id, estado, obs) {
+  document.getElementById('turnoId').value    = id;
+  document.getElementById('turnoEstado').value= estado;
+  document.getElementById('turnoObs').value   = obs;
+  abrirModal('modalEstado');
+}
+
+async function guardarEstado() {
+  const id     = document.getElementById('turnoId').value;
+  const estado = document.getElementById('turnoEstado').value;
+  const obs    = document.getElementById('turnoObs').value;
+  const res = await api({action:'editTurno', id, estado, observacion:obs});
+  if(res.success) {
+    toast('Estado actualizado');
+    cerrarModal('modalEstado');
+    loadTurnos();
+  } else toast('Error al actualizar','error');
+}
+
+// ── GENERAR TURNOS ───────────────────────────────────────────
+async function generarTurnos() {
+  const fechaInicio = document.getElementById('genFechaInicio').value;
+  const fechaFin    = document.getElementById('genFechaFin').value;
+  const diaBase     = parseInt(document.getElementById('genDiaBase').value);
+
+  if(!fechaInicio || !fechaFin) { toast('Completa las fechas','error'); return; }
+  if(!socios.length) { toast('No hay socios registrados','error'); return; }
+
+  const socsActivos = socios.filter(s => String(s.activo)==='1');
+  if(!socsActivos.length) { toast('No hay socios activos','error'); return; }
+
+  toast('Generando turnos...');
+  cerrarModal('modalGenerar');
+
+  const inicio  = new Date(fechaInicio);
+  const fin     = new Date(fechaFin);
+  let semana    = 0;
+  let socioIdx  = 0;
+  let generados = 0;
+
+  for(let d = new Date(inicio); d <= fin; d.setDate(d.getDate()+1)) {
+    const diaObj = ((diaBase - 1 + semana) % 5) + 1; // 1=Lun..5=Vie
+    const diaSemana = d.getDay(); // 0=Dom,1=Lun..6=Sab
+    const diaLun1 = diaSemana === 0 ? 7 : diaSemana; // convertir a Lun=1..Dom=7
+
+    if(diaLun1 === diaObj) {
+      const fechaStr = d.toISOString().split('T')[0];
+      const esFinSemana = diaSemana===0 || diaSemana===6;
+      const esFeriado   = feriados.includes(fechaStr);
+
+      if(!esFinSemana && !esFeriado) {
+        const socio = socsActivos[socioIdx % socsActivos.length];
+        await api({
+          action:'addTurno',
+          socio_id: socio.id,
+          socio_nombre: `${socio.nombres} ${socio.apellidos}`,
+          placa: socio.placa,
+          telefono: socio.telefono,
+          fecha: fechaStr,
+          estado: 'pendiente'
+        });
+        socioIdx++;
+        generados++;
+      }
+      semana++;
+    }
+  }
+
+  toast(`${generados} turnos generados correctamente`);
+  loadTurnos();
+}
+
+// ── EXPORTAR EXCEL ────────────────────────────────────────────
+function exportarExcel() {
+  const filas = [['Fecha','Socio','Placa','Teléfono','Estado','Observación']];
+  turnos.forEach(t => filas.push([formatFecha(t.fecha), t.socio_nombre, t.placa, t.telefono, t.estado, t.observacion||'']));
+
+  let csv = filas.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `turnos_${MESES[mesActual]}_${anioActual}.csv`;
+  a.click();
+  toast('Archivo descargado');
+}
+
+// ════════════════════════════════════════════════════════════
+//  UTILIDADES
+// ════════════════════════════════════════════════════════════
+function formatFecha(f) {
+  if(!f) return '';
+  const d = new Date(f);
+  return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+}
+
+function abrirModal(id)  { document.getElementById(id).classList.add('open'); }
+function cerrarModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function toast(msg, type='success') {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = `toast ${type==='error'?'error':''}`;
+  t.innerHTML = `<i class="fas fa-${type==='error'?'exclamation-circle':'check-circle'}" style="color:var(--${type==='error'?'danger':'success'});"></i> ${msg}`;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(), 3500);
+}
+
+function abrirModalGenerar() { abrirModal('modalGenerar'); }
+
+// ════════════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════════════
+(function init() {
+  const hoy = new Date();
+  const dias = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  document.getElementById('fechaHoy').textContent =
+    `${dias[hoy.getDay()]} ${hoy.getDate()}/${hoy.getMonth()+1}/${hoy.getFullYear()}`;
+  loadDashboard();
+})();
+</script>
+</body>
+</html>
